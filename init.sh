@@ -21,7 +21,7 @@ on() {
 
 sel=$(whiptail --title "chezmoi components" --separate-output \
   --checklist "Space = toggle, Enter = confirm, Esc = cancel" 20 70 9 \
-  core        "common environment, essential settings" "$(on core)" \
+  core        ".bashrc, .inputrc, .profile"            "$(on core)" \
   terminal    "starship, ghostty, fastfetch"           "$(on terminal)" \
   ssh         "~/.ssh/config"                          "$(on ssh)" \
   editors     "vim, nvim, VS Code"                     "$(on editors)" \
