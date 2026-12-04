@@ -1,0 +1,84 @@
+# dotfiles
+
+Personal configs managed with [chezmoi](https://www.chezmoi.io/). Built to move my setup from openSUSE to a Debian VM, and to make setting up a new machine quick.
+
+On every `chezmoi init` you pick which **components** to install on that machine, so a headless VM doesn't get desktop settings and so on.
+
+## Components
+
+| Component     | What it controls                                  |
+| ------------- | ------------------------------------------------- |
+| `core`        | `.bashrc`, `.profile`, `.inputrc`                 |
+| `terminal`    | starship, ghostty, fastfetch                      |
+| `ssh`         | `~/.ssh/config` (never keys)                      |
+| `editors`     | `.vimrc`, nvim, VS Code `settings.json`           |
+| `development` | `.gitconfig`, maven `settings.xml`, gh config     |
+| `database`    | `.psqlrc`                                         |
+| `containers`  | podman/docker config                              |
+| `desktop`     | dconf / GNOME settings                            |
+| `utilities`   | misc tools and scripts                            |
+
+## Repo layout
+
+| File                  | Purpose                                                              |
+| --------------------- | -------------------------------------------------------------------- |
+| `.chezmoi.toml.tmpl`  | Generates chezmoi's config at init time and stores the selected components |
+| `.chezmoiignore.tmpl` | Skips the files of every component that was not selected             |
+| `init.sh`             | Whiptail checklist (space to toggle) that feeds the selection to chezmoi |
+| `dot_*`, `private_*`  | The managed files themselves (chezmoi naming: `dot_` = `.`, `private_` = restricted permissions) |
+
+`init.sh` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
+
+## Setup on a new machine
+
+Install chezmoi, clone the repo into its source directory, then run the init script:
+
+```bash
+sh -c "$(curl -fsLS get.chezmoi.io)"
+git clone <repo-url> ~/.local/share/chezmoi
+bash ~/.local/share/chezmoi/init.sh
+```
+
+Tick the components you want and confirm. This only writes the chezmoi config; nothing is changed in `~` yet. Review first, then apply:
+
+```bash
+chezmoi managed      # files that will be managed
+chezmoi ignored      # files skipped because their component is off
+chezmoi diff         # preview the changes
+chezmoi apply -v
+```
+
+To pick and apply in one go: `bash init.sh --apply`. Extra arguments are passed straight to `chezmoi init`.
+
+`init.sh` needs `whiptail` (Debian: `apt install whiptail`, openSUSE: `zypper install newt`). `jq` is optional and is used to pre-tick your previous selection.
+
+### Without whiptail
+
+Plain `chezmoi init` falls back to a text menu: type numbers to toggle (e.g. `2,5`), `all`, `none`, or press Enter to confirm. The list is reprinted after each change, so a mistake is easy to undo.
+
+## Changing the selection later
+
+```bash
+bash init.sh        # or: chezmoi init
+chezmoi apply -v
+```
+
+Components that were deselected are ignored from then on. Files already written to `~` are not deleted automatically; remove them by hand or with `chezmoi forget` and `rm` as needed.
+
+## Day-to-day
+
+```bash
+chezmoi add ~/.some/file     # start tracking a file
+chezmoi edit ~/.some/file    # edit the source version
+chezmoi diff                 # what would change
+chezmoi apply                # write changes to ~
+chezmoi cd                   # jump into the source directory (then git add/commit/push)
+```
+
+New files belong to a component: after adding one, add its path to the matching block in `.chezmoiignore.tmpl`, otherwise it is installed everywhere.
+
+## Notes
+
+- Never commit SSH keys, tokens or anything under `~/.config/gh/hosts.yml`.
+- dconf stores its settings in a binary database; track a text dump (`dconf dump /`) instead of `~/.config/dconf`.
+- `.bashrc` and `.profile` are templates, so they can differ per OS (e.g. `{{ .chezmoi.osRelease.id }}` for openSUSE vs Debian).
