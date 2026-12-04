@@ -1,32 +1,50 @@
+
+{{- if not (has "core" .components) }}
+# Core configuration
+{{- end }}
+
 {{- if not (has "terminal" .components) }}
+# Terminal
 .config/starship.toml
-.config/ghostty/**
-.config/fastfetch/**
+.config/ghostty
+.config/fastfetch
 {{- end }}
 
 {{- if not (has "ssh" .components) }}
+# SSH
 .ssh/config
 {{- end }}
 
 {{- if not (has "editors" .components) }}
+# Editors
 .vimrc
-.config/nvim/**
+.config/nvim
 .config/Code/User/settings.json
 {{- end }}
 
 {{- if not (has "development" .components) }}
+# Development
+.gitconfig
 .m2/settings.xml
-.config/gh/**
+.config/gh
 {{- end }}
 
 {{- if not (has "database" .components) }}
+# Database
 .psqlrc
 {{- end }}
 
 {{- if not (has "containers" .components) }}
-.config/containers/**
+# Containers
+.config/containers
 {{- end }}
 
 {{- if not (has "desktop" .components) }}
-.config/dconf/**
+# Desktop
+.config/dconf
 {{- end }}
+
+{{- if not (has "utilities" .components) }}
+# Utilities
+{{- end }}
+

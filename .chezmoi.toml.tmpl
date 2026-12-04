@@ -1,19 +1,88 @@
-{{- $choices := list
-    "core"
-    "terminal"
-    "ssh"
-    "editors"
-    "development"
-    "database"
-    "containers"
-    "desktop"
-    "utilities"
+
+{{- $choices := list "core" "terminal" "ssh" "editors" "development" "database" "containers" "desktop" "utilities" -}}
+
+{{- $descs := dict
+    "core"        "common environment, essential settings"
+    "terminal"    "starship, ghostty, fastfetch"
+    "ssh"         "~/.ssh/config"
+    "editors"     "vim, nvim, VS Code"
+    "development" "git, maven, gh"
+    "database"    "psql"
+    "containers"  "podman/docker config"
+    "desktop"     "dconf, GNOME settings"
+    "utilities"   "misc tools and scripts"
 -}}
-{{- $components := promptMultichoiceOnce
-    .
-    "components"
-    "Select components to install on this machine"
-    $choices
--}}
+
+{{- /* Start from previous selection, otherwise default to core */ -}}
+{{- $selected := list "core" -}}
+{{- if hasKey . "components" -}}
+{{-   $selected = .components -}}
+{{- end -}}
+
+{{- $done := false -}}
+
+{{- range until 20 -}}
+{{-   if not $done -}}
+{{-     $out := "\nComponents:\n" -}}
+
+{{-     range $i, $c := $choices -}}
+{{-       $mark := ternary "[x]" "[ ]" (has $c $selected) -}}
+{{-       $out = printf "%s  %d) %s %-12s %s\n" $out (add1 $i) $mark $c (get $descs $c) -}}
+{{-     end -}}
+
+{{-     $out = printf "%s\nToggle by number (e.g. 2,5), 'all', 'none', or Enter to confirm" $out -}}
+
+{{-     $in := lower (trim (promptString $out "")) -}}
+
+{{-     if eq $in "" -}}
+{{-       $done = true -}}
+
+{{-     else if eq $in "all" -}}
+{{-       $selected = $choices -}}
+
+{{-     else if eq $in "none" -}}
+{{-       $selected = list -}}
+
+{{-     else -}}
+{{-       range splitList "," $in -}}
+{{-         $n := trim . -}}
+
+{{-         if $n -}}
+{{-           $idx := sub (atoi $n) 1 -}}
+
+{{-           if or (lt $idx 0) (ge $idx (len $choices)) -}}
+{{-             writeToStdout (printf "  ignoring invalid entry: %q\n" $n) -}}
+
+{{-           else -}}
+{{-             $c := index $choices $idx -}}
+
+{{-             if has $c $selected -}}
+{{-               $selected = without $selected $c -}}
+{{-             else -}}
+{{-               $selected = append $selected $c -}}
+{{-             end -}}
+{{-           end -}}
+{{-         end -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+
+{{- /* Calculate skipped components */ -}}
+{{- $skipped := list -}}
+
+{{- range $choices -}}
+{{-   if not (has . $selected) -}}
+{{-     $skipped = append $skipped . -}}
+{{-   end -}}
+{{- end -}}
+
+{{- writeToStdout (printf "\nFinal selection\n  ENABLED: %s\n  SKIPPED: %s\n\n" (join ", " $selected) (join ", " $skipped)) -}}
+
 [data]
-components = {{ $components | toToml }}
+{{- if $selected }}
+components = {{ $selected | toToml }}
+{{- else }}
+components = []
+{{- end }}
+
