@@ -1,0 +1,19 @@
+[user]
+	name = Samyak
+	email = samyakgedam03@gmail.com
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[rebase]
+	autoStash = true
+[fetch]
+	prune = true
+[merge]
+	conflictstyle = zdiff3
+[rerere]
+	enabled = true
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only

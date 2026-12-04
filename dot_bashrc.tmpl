@@ -1,0 +1,22 @@
+# ~/.bashrc
+
+test -s ~/.alias && . ~/.alias || true
+
+alias cl='clear'
+{{- if eq .chezmoi.osRelease.id "opensuse-tumbleweed" }}
+alias dup='sudo zypper ref && sudo zypper dup'
+{{- end }}
+
+if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init bash)"
+else
+    PS1='\[\e[32m\]\u@\h:\W\[\e[0m\]\$ '
+fi
+
+{{- if eq .chezmoi.osRelease.id "opensuse-tumbleweed" }}
+export LIBVIRT_DEFAULT_URI=qemu:///system
+{{- end }}
+
+if [ -f "$HOME/.local/bin/env" ]; then
+    . "$HOME/.local/bin/env"
+fi

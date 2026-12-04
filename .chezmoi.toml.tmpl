@@ -1,0 +1,19 @@
+{{- $choices := list
+    "core"
+    "terminal"
+    "ssh"
+    "editors"
+    "development"
+    "database"
+    "containers"
+    "desktop"
+    "utilities"
+-}}
+{{- $components := promptMultichoiceOnce
+    .
+    "components"
+    "Select components to install on this machine"
+    $choices
+-}}
+[data]
+components = {{ $components | toToml }}

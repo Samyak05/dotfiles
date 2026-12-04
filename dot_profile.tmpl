@@ -1,0 +1,12 @@
+# ~/.profile
+{{- if eq .chezmoi.osRelease.id "opensuse-tumbleweed" }}
+test -z "$PROFILEREAD" && . /etc/profile || true
+{{- end }}
+
+if [ -d "$HOME/.local/share/JetBrains/Toolbox/scripts" ]; then
+    export PATH="$PATH:$HOME/.local/share/JetBrains/Toolbox/scripts"
+fi
+
+if [ -f "$HOME/.local/bin/env" ]; then
+    . "$HOME/.local/bin/env"
+fi
