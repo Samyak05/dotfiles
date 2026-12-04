@@ -1,17 +1,38 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sel=$(whiptail --title "chezmoi components" \
-  --checklist "Space = toggle, Enter = confirm" 18 64 8 \
-  terminal    "starship, ghostty, fastfetch" ON \
-  ssh         "~/.ssh/config"                ON \
-  editors     "vim, nvim, VS Code"           ON \
-  development "maven, gh"                    ON \
-  database    "psql"                         OFF \
-  containers  "podman/docker config"         OFF \
-  desktop     "dconf"                        OFF \
-  utilities   "misc tools"                   ON \
-  3>&1 1>&2 2>&3) || exit 1
+command -v whiptail >/dev/null || {
+  echo "whiptail not found (Debian: apt install whiptail | openSUSE: zypper install newt)"
+  exit 1
+}
 
-sel=$(echo "$sel" | tr -d '"' | tr ' ' ',')
-exec chezmoi init --apply --prompt --promptString "components_input=${sel:-none}" "$@"
+# Pre-tick the previous selection if we can read it (needs jq), else just "core"
+prev=""
+if command -v jq >/dev/null && command -v chezmoi >/dev/null; then
+  prev=$(chezmoi data --format json 2>/dev/null | jq -r '.components // [] | join(",")' 2>/dev/null || true)
+fi
+on() {
+  if [ -z "$prev" ]; then
+    [ "$1" = core ] && echo ON || echo OFF
+  else
+    case ",$prev," in *",$1,"*) echo ON ;; *) echo OFF ;; esac
+  fi
+}
+
+sel=$(whiptail --title "chezmoi components" --separate-output \
+  --checklist "Space = toggle, Enter = confirm, Esc = cancel" 20 70 9 \
+  core        "common environment, essential settings" "$(on core)" \
+  terminal    "starship, ghostty, fastfetch"           "$(on terminal)" \
+  ssh         "~/.ssh/config"                          "$(on ssh)" \
+  editors     "vim, nvim, VS Code"                     "$(on editors)" \
+  development "git, maven, gh"                         "$(on development)" \
+  database    "psql"                                   "$(on database)" \
+  containers  "podman/docker config"                   "$(on containers)" \
+  desktop     "dconf, GNOME settings"                  "$(on desktop)" \
+  utilities   "misc tools and scripts"                 "$(on utilities)" \
+  3>&1 1>&2 2>&3) || { echo "Cancelled."; exit 1; }
+
+components=$(printf '%s\n' "$sel" | paste -sd, -)
+export CHEZMOI_COMPONENTS="${components:-none}"
+
+exec chezmoi init "$@"
