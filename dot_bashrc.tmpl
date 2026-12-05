@@ -1,8 +1,12 @@
 # ~/.bashrc
 
+# Add local binaries to PATH
+export PATH="$HOME/.local/bin:$PATH"
+
 test -s ~/.alias && . ~/.alias || true
 
 alias cl='clear'
+
 {{- if eq .chezmoi.osRelease.id "opensuse-tumbleweed" }}
 alias dup='sudo zypper ref && sudo zypper dup'
 {{- end }}
@@ -16,7 +20,3 @@ fi
 {{- if eq .chezmoi.osRelease.id "opensuse-tumbleweed" }}
 export LIBVIRT_DEFAULT_URI=qemu:///system
 {{- end }}
-
-if [ -f "$HOME/.local/bin/env" ]; then
-    . "$HOME/.local/bin/env"
-fi

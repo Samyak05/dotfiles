@@ -35,6 +35,8 @@ Install chezmoi, clone the repo into its source directory, then run the init scr
 
 ```bash
 sh -c "$(curl -fsLS get.chezmoi.io)"
+export PATH="$HOME/.local/bin:$PATH"
+
 git clone <repo-url> ~/.local/share/chezmoi
 bash ~/.local/share/chezmoi/init.sh
 ```
