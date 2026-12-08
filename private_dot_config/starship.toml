@@ -5,6 +5,7 @@ format = """
 [  ](bg:#a3aed2 fg:#090c0c)\
 [](bg:#a78bfa fg:#a3aed2)\
 $username\
+$hostname\
 $directory\
 [](fg:#a78bfa bg:#6272a4)\
 $git_branch\
