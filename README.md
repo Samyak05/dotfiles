@@ -16,7 +16,7 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `database`    | `.psqlrc`                                         |
 | `containers`  | podman/docker config                              |
 | `desktop`     | dconf / GNOME settings                            |
-| `utilities`   | misc tools and scripts                            |
+| `utilities`   | herdr, misc tools and scripts                     |
 
 ## Repo layout
 

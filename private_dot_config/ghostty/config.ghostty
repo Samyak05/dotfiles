@@ -3,3 +3,4 @@ font-size = 12
 background-opacity = 0.8
 # background = #000000
 theme = "Monokai Remastered"
+keybind = ctrl+tab=text:\x1b[9;5u
