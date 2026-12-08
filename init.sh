@@ -29,7 +29,7 @@ sel=$(whiptail --title "chezmoi components" --separate-output \
   database    "psql"                                   "$(on database)" \
   containers  "podman/docker config"                   "$(on containers)" \
   desktop     "dconf, GNOME settings"                  "$(on desktop)" \
-  utilities   "misc tools and scripts"                 "$(on utilities)" \
+  utilities   "herdr, misc tools and scripts"                 "$(on utilities)" \
   3>&1 1>&2 2>&3) || { echo "Cancelled."; exit 1; }
 
 components=$(printf '%s\n' "$sel" | paste -sd, -)
