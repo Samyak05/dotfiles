@@ -12,7 +12,7 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `terminal`    | starship, ghostty, fastfetch                      |
 | `ssh`         | `~/.ssh/config` (never keys)                      |
 | `editors`     | `.vimrc`, nvim, VS Code `settings.json`           |
-| `development` | `.gitconfig`, maven `settings.xml`, gh config     |
+| `development` | `.gitconfig`, maven `settings.xml`, gh config, Claude Code settings ([claude-code.md](claude-code.md)) |
 | `database`    | `.psqlrc`                                         |
 | `containers`  | podman/docker config                              |
 | `desktop`     | dconf / GNOME settings                            |
@@ -26,8 +26,9 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `.chezmoiignore.tmpl` | Skips the files of every component that was not selected             |
 | `init.sh`             | Whiptail checklist (space to toggle) that feeds the selection to chezmoi |
 | `dot_*`, `private_*`  | The managed files themselves (chezmoi naming: `dot_` = `.`, `private_` = restricted permissions) |
+| `claude-code.md`      | What the Claude Code settings do and how to set up Claude Code on a new machine |
 
-`init.sh` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
+`init.sh`, `claude-code.md` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
 
 ## Setup on a new machine
 
@@ -53,6 +54,8 @@ chezmoi apply -v
 To pick and apply in one go: `bash init.sh --apply`. Extra arguments are passed straight to `chezmoi init`.
 
 `init.sh` needs `whiptail` (Debian: `apt install whiptail`, openSUSE: `zypper install newt`). `jq` is optional and is used to pre-tick your previous selection.
+
+Using Claude Code on this machine? Tick `development`, then follow [claude-code.md](claude-code.md) to install its plugins.
 
 ### Without whiptail
 
@@ -82,5 +85,6 @@ New files belong to a component: after adding one, add its path to the matching 
 ## Notes
 
 - Never commit SSH keys, tokens or anything under `~/.config/gh/hosts.yml`.
+- Never commit Claude Code's login (`~/.claude/.credentials.json`), conversations (`~/.claude/projects/`) or `~/.claude.json`. This repo is public.
 - dconf stores its settings in a binary database; track a text dump (`dconf dump /`) instead of `~/.config/dconf`.
 - `.bashrc` and `.profile` are templates, so they can differ per OS (e.g. `{{ .chezmoi.osRelease.id }}` for openSUSE vs Debian).

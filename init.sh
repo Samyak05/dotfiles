@@ -25,7 +25,7 @@ sel=$(whiptail --title "chezmoi components" --separate-output \
   terminal    "starship, ghostty, fastfetch"           "$(on terminal)" \
   ssh         "~/.ssh/config"                          "$(on ssh)" \
   editors     "vim, nvim, VS Code"                     "$(on editors)" \
-  development "git, maven, gh"                         "$(on development)" \
+  development "git, maven, gh, Claude Code"            "$(on development)" \
   database    "psql"                                   "$(on database)" \
   containers  "podman/docker config"                   "$(on containers)" \
   desktop     "dconf, GNOME settings"                  "$(on desktop)" \

@@ -1,0 +1,19 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Sets only the keys below in ~/.claude/settings.json and keeps the rest of
+  the file (model, theme, history length, herdr's hook and status line),
+  because Claude Code and herdr write to it too. See claude-code.md.
+*/ -}}
+{{- $settings := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $settings = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- /* No Claude co-author line in commits, no "Generated with Claude Code" in PRs */ -}}
+{{- $settings = setValueAtPath "attribution" (dict "commit" "" "pr" "" "sessionUrl" false) $settings -}}
+{{- /* Ponytail starts every session at ultra */ -}}
+{{- $settings = setValueAtPath "env.PONYTAIL_DEFAULT_MODE" "ultra" $settings -}}
+{{- /* Plugins: Ponytail (from its GitHub marketplace) and Vibe Wise */ -}}
+{{- $settings = setValueAtPath "extraKnownMarketplaces.ponytail" (dict "source" (dict "source" "github" "repo" "DietrichGebert/ponytail")) $settings -}}
+{{- $settings = setValueAtPath "enabledPlugins.ponytail@ponytail" true $settings -}}
+{{- $settings = setValueAtPath "enabledPlugins.vibe-wise@anthropic-plugin-directory" true $settings -}}
+{{ toPrettyJson $settings | trim }}

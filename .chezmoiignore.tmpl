@@ -1,5 +1,6 @@
 README.md
 init.sh
+claude-code.md
 
 {{- if not (has "core" .components) }}
 # Core configuration
@@ -32,6 +33,7 @@ init.sh
 .gitconfig
 .m2/settings.xml
 .config/gh
+.claude
 {{- end }}
 
 {{- if not (has "database" .components) }}
