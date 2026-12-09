@@ -11,7 +11,7 @@
 | `extraKnownMarketplaces.ponytail` | Where Ponytail comes from (`DietrichGebert/ponytail` on GitHub) |
 | `enabledPlugins` | Turns on Ponytail and Vibe Wise |
 
-It is a chezmoi *modify template*: it changes only these keys and keeps everything else in the file, because Claude Code and herdr also write to it (model, theme, herdr's hook and status line). It does not set `cleanupPeriodDays`, so conversations are deleted after Claude Code's default of 30 days.
+It is a chezmoi *modify template*: it changes only these keys and keeps everything else in the file, because other tools write to it too: Claude Code (model, theme), herdr (its hook) and Herdr-Agent-Setup (the side pane's status line). It does not set `cleanupPeriodDays`, so conversations are deleted after Claude Code's default of 30 days.
 
 ## Set up a new machine
 
@@ -27,7 +27,7 @@ It is a chezmoi *modify template*: it changes only these keys and keeps everythi
    claude plugin list                                       # both should show "enabled"
    ```
 
-5. If you use herdr, run `herdr integration install claude`. It adds its own hook and status line to `settings.json`.
+5. If you use herdr, clone [Herdr-Agent-Setup](https://github.com/Samyak05/Herdr-Agent-Setup) and run `./install-claude.sh` (it needs `jq` and `python3`). It installs herdr's Claude integration (herdr's hook) and the side pane's status line, and keeps the other settings.
 6. Restart Claude Code. Run `/vibe-wise:learn` once in each project where you want Vibe Wise's guided mode.
 
 To keep conversations longer on one machine, add `"cleanupPeriodDays": 730` (two years) to that machine's `~/.claude/settings.json`. chezmoi leaves this key alone.
@@ -45,5 +45,5 @@ chezmoi cd                             # then git add, commit and push
 ## Good to know
 
 - `~/.claude/settings.json` must stay valid JSON. If it isn't, Claude Code ignores the whole file and `chezmoi apply` stops with an error.
-- chezmoi writes the keys in alphabetical order, so `chezmoi diff` can show keys moving after Claude Code saves the file. That is harmless.
+- chezmoi writes the keys in alphabetical order, so `chezmoi diff` can show keys moving after Claude Code or another tool saves the file. That is harmless.
 - This repo is public: never add `~/.claude/.credentials.json` (login), `~/.claude/projects/` (conversations and memory) or `~/.claude.json`.

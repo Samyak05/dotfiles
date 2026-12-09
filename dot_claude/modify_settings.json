@@ -1,8 +1,9 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Sets only the keys below in ~/.claude/settings.json and keeps the rest of
-  the file (model, theme, history length, herdr's hook and status line),
-  because Claude Code and herdr write to it too. See claude-code.md.
+  the file (model, theme, history length, herdr's hook, the side pane's
+  status line), because Claude Code, herdr and Herdr-Agent-Setup write to
+  it too. See claude-code.md.
 */ -}}
 {{- $settings := dict -}}
 {{- if trim .chezmoi.stdin -}}
