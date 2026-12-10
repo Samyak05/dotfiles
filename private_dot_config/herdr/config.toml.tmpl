@@ -15,3 +15,9 @@ auto_switch = false
 
 [keys]
 last_pane = ["prefix+a", "ctrl+tab"]
+
+# Show/hide the Claude usage side pane
+[[keys.command]]
+key = "prefix+u"
+type = "shell"
+command = "bash {{ .chezmoi.homeDir }}/.claude/herdr-sidepane/toggle.sh"
