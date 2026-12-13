@@ -6,7 +6,7 @@ Rebuilds my headless, always-on VM (Debian today) that runs Claude Code and herd
 
 | File | What it does |
 | --- | --- |
-| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages (on Debian and Ubuntu, with the GitHub CLI and NetBird apt repos; elsewhere it lists what to install), Claude Code, herdr and herdr's Claude hook; adds the `docker` group; enables linger and services; masks sleep; adds the hourly backup cron line |
+| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages (on Debian and Ubuntu, with the GitHub CLI and NetBird apt repos; elsewhere it lists what to install), Claude Code, herdr and herdr's Claude hook; adds the `docker` group; enables linger, services and the serial console login (for `virsh console` on the host); masks sleep; adds the hourly backup cron line |
 | `~/.config/systemd/user/herdr.service` | herdr server, started at boot |
 | `~/.config/systemd/user/claude-rc.service` | Claude Code Remote Control in your workspace folder |
 | `~/bin/backup-notes.sh` | Copies the project's notes and reports into my private notes repo and pushes |

@@ -72,6 +72,8 @@ sudo loginctl enable-linger "$USER"
 # An always-on VM must never sleep.
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
 sudo systemctl enable --now "$(unit ssh sshd)" netbird docker "$(unit cron crond cronie)"
+# Login prompt on the serial port, so `virsh console` on the host works (from the next boot).
+sudo systemctl enable serial-getty@ttyS0
 
 mkdir -p "$HOME/.cache"
 # A workspace outside your home (e.g. under /srv) needs sudo to create; you then own it.
