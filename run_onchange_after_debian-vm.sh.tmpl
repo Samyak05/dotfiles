@@ -1,8 +1,23 @@
-{{- if and (has "debian-vm" .components) (eq .chezmoi.osRelease.id "debian") -}}
+{{- if has "debian-vm" .components -}}
 #!/usr/bin/env bash
-# Sets up the always-on Debian VM (see debian-vm.md). Safe to run again.
+# Sets up the always-on VM (see debian-vm.md). Safe to run again.
+# Packages install by themselves on Debian and Ubuntu; other distros get a list to install by hand.
 set -euo pipefail
 
+# Unit names differ between distros (ssh or sshd, cron or crond or cronie): print the
+# first one that exists under its own name. An alias such as Debian's sshd doesn't count,
+# because systemctl refuses to enable an alias.
+unit() {
+  for u in "$@"; do
+    if [ "$(systemctl show -p LoadState --value "$u.service")" = loaded ] &&
+       [ "$(systemctl show -p Id --value "$u.service")" = "$u.service" ]; then
+      echo "$u"; return
+    fi
+  done
+  echo "$1"
+}
+
+if command -v apt-get >/dev/null; then
 sudo apt-get update
 sudo apt-get install -y --no-upgrade ca-certificates curl gnupg
 
@@ -32,6 +47,20 @@ sudo apt-get install -y --no-upgrade \
 sudo apt-get install -y --no-upgrade --no-install-recommends \
   latexmk texlive-latex-base texlive-latex-recommended texlive-latex-extra \
   texlive-fonts-recommended poppler-utils
+else
+  # Package names and repos differ on other distros, so list what is missing instead.
+  missing=
+  for c in git curl python3 jq crontab docker netbird gh syncthing node java; do
+    command -v "$c" >/dev/null || missing="$missing $c"
+  done
+  [ "$(systemctl show -p LoadState --value "$(unit ssh sshd).service")" = loaded ] || missing="$missing openssh-server"
+  if [ -n "$missing" ]; then
+    echo "Not Debian or Ubuntu: install these with your package manager, then run 'chezmoi apply' again:"
+    echo " $missing"
+    echo "Also install the QEMU guest agent and docker compose, and LaTeX if you need it."
+    exit 1
+  fi
+fi
 
 [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
 [ -x "$HOME/.local/bin/herdr" ] || curl -fsSL https://herdr.dev/install.sh | sh
@@ -42,9 +71,12 @@ sudo usermod -aG docker "$USER"
 sudo loginctl enable-linger "$USER"
 # An always-on VM must never sleep.
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
-sudo systemctl enable --now ssh netbird docker cron
+sudo systemctl enable --now "$(unit ssh sshd)" netbird docker "$(unit cron crond cronie)"
 
-mkdir -p {{ .workspace | squote }} "$HOME/.cache"
+mkdir -p "$HOME/.cache"
+# A workspace outside your home (e.g. under /srv) needs sudo to create; you then own it.
+workspace={{ .workspace | squote }}
+mkdir -p "$workspace" 2>/dev/null || { sudo mkdir -p "$workspace" && sudo chown "$USER:" "$workspace"; }
 # Enabled but not started: claude-rc needs a login first, and the reboot starts all three.
 systemctl --user daemon-reload
 systemctl --user enable herdr claude-rc syncthing

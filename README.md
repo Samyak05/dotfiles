@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal configs managed with [chezmoi](https://www.chezmoi.io/). Built to move my setup from openSUSE to a Debian VM, and to make setting up a new machine quick.
+Personal configs managed with [chezmoi](https://www.chezmoi.io/). Built to make setting up a new machine quick, on any Linux distro (used on openSUSE and Debian so far).
 
 On every `chezmoi init` you pick which **components** to install on that machine, so a headless VM doesn't get desktop settings and so on.
 
@@ -30,7 +30,7 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `init.sh`             | Whiptail checklist (space to toggle) that feeds the selection to chezmoi |
 | `dot_*`, `private_*`  | The managed files themselves (chezmoi naming: `dot_` = `.`, `private_` = restricted permissions) |
 | `claude-code.md`      | What the Claude Code settings do and how to set up Claude Code on a new machine |
-| `run_onchange_*`      | Install script chezmoi runs on apply (only with `debian-vm` on Debian) |
+| `run_onchange_*`      | Install script chezmoi runs on apply (only with `debian-vm`) |
 | `debian-vm.md`        | What the `debian-vm` component does and how to rebuild the VM        |
 
 `init.sh`, `claude-code.md`, `debian-vm.md` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
@@ -58,7 +58,7 @@ chezmoi apply -v
 
 To pick and apply in one go: `bash init.sh --apply`. Extra arguments are passed straight to `chezmoi init`.
 
-`init.sh` needs `whiptail` (Debian: `apt install whiptail`, openSUSE: `zypper install newt`). `jq` is optional and is used to pre-tick your previous selection.
+`init.sh` needs `whiptail` (package `whiptail` on Debian/Ubuntu, `newt` on Fedora/openSUSE, `libnewt` on Arch). `jq` is optional and is used to pre-tick your previous selection.
 
 Using Claude Code on this machine? Tick `development`, then follow [claude-code.md](claude-code.md) to install its plugins.
 
@@ -92,4 +92,4 @@ New files belong to a component: after adding one, add its path to the matching 
 - Never commit SSH keys, tokens or anything under `~/.config/gh/hosts.yml`.
 - Never commit Claude Code's login (`~/.claude/.credentials.json`), conversations (`~/.claude/projects/`) or `~/.claude.json`. This repo is public.
 - dconf stores its settings in a binary database; track a text dump (`dconf dump /`) instead of `~/.config/dconf`.
-- `.bashrc` and `.profile` are templates, so they can differ per OS (e.g. `{{ .chezmoi.osRelease.id }}` for openSUSE vs Debian).
+- Prefer checks that work on any distro: `.bashrc` looks for commands at run time (`zypper`, `apt-get`, `dnf`, `pacman`, `virsh`), and the scripts pick whichever service name exists (`ssh` or `sshd`, `cron` or `crond`). Use `{{ .chezmoi.osRelease.id }}` in a template only for a true one-distro quirk, like openSUSE's `/etc/profile` line in `.profile`.

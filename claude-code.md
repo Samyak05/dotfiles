@@ -19,7 +19,7 @@ It is a chezmoi *modify template*: it changes only these keys and keeps everythi
 ## Set up a new machine
 
 1. Install Claude Code ([setup guide](https://code.claude.com/docs/en/setup)), then run `claude` and log in.
-2. Install what the plugins run on: Node.js for Ponytail and Python 3 for Vibe Wise (Debian: `sudo apt install nodejs python3`).
+2. Install what the plugins run on: Node.js for Ponytail and Python 3 for Vibe Wise (for example `sudo apt install nodejs python3`; package names vary by distro).
 3. Apply the dotfiles with `development` ticked (see the README). Afterwards `chezmoi diff` prints nothing when the settings are in place.
 4. Download the plugins. The settings turn them on but don't install them:
 

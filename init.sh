@@ -2,7 +2,7 @@
 set -euo pipefail
 
 command -v whiptail >/dev/null || {
-  echo "whiptail not found (Debian: apt install whiptail | openSUSE: zypper install newt)"
+  echo "whiptail not found: install it with your package manager (package 'whiptail' on Debian/Ubuntu, 'newt' on Fedora/openSUSE, 'libnewt' on Arch)"
   exit 1
 }
 

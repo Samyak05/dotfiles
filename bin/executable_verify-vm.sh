@@ -1,8 +1,21 @@
 #!/bin/bash
 # Run on the VM after a reboot or power test:  bash ~/bin/verify-vm.sh
-echo "Booted at: $(uptime -s)"
-for s in ssh netbird docker cron qemu-guest-agent; do
-    echo "$s: $(systemctl is-active $s)"
+echo "Booted at: $(date -d "-$(cut -d. -f1 /proc/uptime) seconds" '+%F %T')"
+
+# Unit names differ between distros (ssh or sshd, cron or crond or cronie):
+# check the first one that exists under its own name.
+unit() {
+    for u in "$@"; do
+        if [ "$(systemctl show -p LoadState --value "$u.service")" = loaded ] &&
+           [ "$(systemctl show -p Id --value "$u.service")" = "$u.service" ]; then
+            echo "$u"; return
+        fi
+    done
+    echo "$1"
+}
+for s in "ssh sshd" netbird docker "cron crond cronie" qemu-guest-agent; do
+    u=$(unit $s)
+    echo "$u: $(systemctl is-active "$u")"
 done
 for s in syncthing herdr claude-rc; do
     echo "$s: $(systemctl --user is-active $s)"

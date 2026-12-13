@@ -1,12 +1,12 @@
 # Debian VM component
 
-Rebuilds my headless, always-on Debian VM that runs Claude Code and herdr. Tick `debian-vm` together with `core`, `development` and `utilities`.
+Rebuilds my headless, always-on VM (Debian today) that runs Claude Code and herdr. Tick `debian-vm` together with `core`, `development` and `utilities`.
 
 ## What it does
 
 | File | What it does |
 | --- | --- |
-| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages (with the GitHub CLI and NetBird apt repos), Claude Code, herdr and herdr's Claude hook; adds the `docker` group; enables linger and services; masks sleep; adds the hourly backup cron line |
+| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages (on Debian and Ubuntu, with the GitHub CLI and NetBird apt repos; elsewhere it lists what to install), Claude Code, herdr and herdr's Claude hook; adds the `docker` group; enables linger and services; masks sleep; adds the hourly backup cron line |
 | `~/.config/systemd/user/herdr.service` | herdr server, started at boot |
 | `~/.config/systemd/user/claude-rc.service` | Claude Code Remote Control in your workspace folder |
 | `~/bin/backup-notes.sh` | Copies the project's notes and reports into my private notes repo and pushes |
@@ -34,7 +34,7 @@ It asks only once. To see your answers: `chezmoi data | grep -E '"(workspace|pro
 
 ## On a new VM
 
-1. Install Debian 13 with a user that can use sudo, then `sudo apt install git curl whiptail`.
+1. Install Linux with a user that can use sudo, then install `git`, `curl` and `whiptail` (package `newt` on Fedora/openSUSE, `libnewt` on Arch). On Debian or Ubuntu the script installs everything else; on another distro it stops with a list of what to install, and you run `chezmoi apply` again.
 2. Set up chezmoi and this repo ([README](README.md#setup-on-a-new-machine)), then run `bash ~/.local/share/chezmoi/init.sh --apply` and answer the folder questions. If this repo is private by then, first run `ssh-keygen -t ed25519`, add the `.pub` file on github.com, and clone with the `git@github.com:` address.
 3. Log in to GitHub (run `ssh-keygen -t ed25519` first if step 2 didn't). Let `gh` upload the key when it asks. `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` instead of a keyring, so the hourly cron job can read it:
 
@@ -61,7 +61,7 @@ It asks only once. To see your answers: `chezmoi data | grep -E '"(workspace|pro
 
 6. Run `claude` once in the workspace folder to log in and trust it, then install the plugins (step 4 of [claude-code.md](claude-code.md)).
 7. Run `netbird up` and add your laptop and phone public keys to `~/.ssh/authorized_keys`. Copy any Syncthing folders back from the other machine, then pair Syncthing.
-8. Optional: install Ghostty (a downloaded `.deb`) if SSH from Ghostty complains about the terminal type.
+8. If SSH from Ghostty complains about the terminal type, copy Ghostty's terminal description from the laptop: `infocmp -x xterm-ghostty | ssh <user>@<vm> -- tic -x -`. The VM doesn't need the Ghostty app itself.
 9. Reboot (the `docker` group needs it), then run `bash ~/bin/verify-vm.sh`. After the next full hour, check `~/.cache/backup-notes.log`.
 10. Start VitalDrop: in the project folder, copy `src/main/resources/application-example.properties` to `application.properties` beside it (git-ignored; the database user is in `compose.yml`), then `docker compose up -d`.
 
