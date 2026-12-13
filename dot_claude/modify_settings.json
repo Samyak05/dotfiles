@@ -1,9 +1,8 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Sets only the keys below in ~/.claude/settings.json and keeps the rest of
-  the file (model, theme, history length, herdr's hook, the side pane's
-  status line), because Claude Code, herdr and Herdr-Agent-Setup write to
-  it too. See claude-code.md.
+  the file (model, theme, herdr's hook), because Claude Code and herdr
+  write to it too. See claude-code.md.
 */ -}}
 {{- $settings := dict -}}
 {{- if trim .chezmoi.stdin -}}
@@ -17,4 +16,14 @@
 {{- $settings = setValueAtPath "extraKnownMarketplaces.ponytail" (dict "source" (dict "source" "github" "repo" "DietrichGebert/ponytail")) $settings -}}
 {{- $settings = setValueAtPath "enabledPlugins.ponytail@ponytail" true $settings -}}
 {{- $settings = setValueAtPath "enabledPlugins.vibe-wise@anthropic-plugin-directory" true $settings -}}
+{{- /* The herdr usage side pane is fed by the status line (utilities) */ -}}
+{{- if has "utilities" .components -}}
+{{-   $settings = setValueAtPath "statusLine" (dict "type" "command" "command" (printf "bash %s/.claude/herdr-sidepane/statusline.sh claude" .chezmoi.homeDir)) $settings -}}
+{{- end -}}
+{{- /* The always-on VM: remote control, phone notifications, long history */ -}}
+{{- if has "debian-vm" .components -}}
+{{-   $settings = setValueAtPath "remoteControlAtStartup" true $settings -}}
+{{-   $settings = setValueAtPath "agentPushNotifEnabled" true $settings -}}
+{{-   $settings = setValueAtPath "cleanupPeriodDays" 730 $settings -}}
+{{- end }}
 {{ toPrettyJson $settings | trim }}

@@ -1,4 +1,4 @@
-{{- $choices := list "core" "terminal" "ssh" "editors" "development" "database" "containers" "desktop" "utilities" -}}
+{{- $choices := list "core" "terminal" "ssh" "editors" "development" "database" "containers" "desktop" "utilities" "debian-vm" -}}
 
 {{- $descs := dict
     "core"        ".bashrc, .inputrc, .profile"
@@ -10,6 +10,7 @@
     "containers"  "podman/docker config"
     "desktop"     "dconf, GNOME settings"
     "utilities"   "herdr, misc tools and scripts"
+    "debian-vm"   "packages, services, notes backup (headless VM)"
 -}}
 
 {{- /* Selection passed in by init.sh, e.g. "core,ssh" or "none" */ -}}

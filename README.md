@@ -16,7 +16,8 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `database`    | `.psqlrc`                                         |
 | `containers`  | podman/docker config                              |
 | `desktop`     | dconf / GNOME settings                            |
-| `utilities`   | herdr, misc tools and scripts                     |
+| `utilities`   | herdr and its Claude usage side pane (with `development`), misc tools |
+| `debian-vm`   | Packages, services and notes backup for my headless VM ([debian-vm.md](debian-vm.md)) |
 
 ## Repo layout
 
@@ -27,15 +28,17 @@ On every `chezmoi init` you pick which **components** to install on that machine
 | `init.sh`             | Whiptail checklist (space to toggle) that feeds the selection to chezmoi |
 | `dot_*`, `private_*`  | The managed files themselves (chezmoi naming: `dot_` = `.`, `private_` = restricted permissions) |
 | `claude-code.md`      | What the Claude Code settings do and how to set up Claude Code on a new machine |
+| `run_onchange_*`      | Install script chezmoi runs on apply (only with `debian-vm` on Debian) |
+| `debian-vm.md`        | What the `debian-vm` component does and how to rebuild the VM        |
 
-`init.sh`, `claude-code.md` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
+`init.sh`, `claude-code.md`, `debian-vm.md` and this README are ignored by `.chezmoiignore.tmpl`, so they are not copied into `~`.
 
 ## Setup on a new machine
 
 Install chezmoi, clone the repo into its source directory, then run the init script:
 
 ```bash
-sh -c "$(curl -fsLS get.chezmoi.io)"
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 
 git clone <repo-url> ~/.local/share/chezmoi

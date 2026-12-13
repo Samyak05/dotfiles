@@ -20,7 +20,7 @@ on() {
 }
 
 sel=$(whiptail --title "chezmoi components" --separate-output \
-  --checklist "Space = toggle, Enter = confirm, Esc = cancel" 20 70 9 \
+  --checklist "Space = toggle, Enter = confirm, Esc = cancel" 21 70 10 \
   core        ".bashrc, .inputrc, .profile"            "$(on core)" \
   terminal    "starship, ghostty, fastfetch"           "$(on terminal)" \
   ssh         "~/.ssh/config"                          "$(on ssh)" \
@@ -30,6 +30,7 @@ sel=$(whiptail --title "chezmoi components" --separate-output \
   containers  "podman/docker config"                   "$(on containers)" \
   desktop     "dconf, GNOME settings"                  "$(on desktop)" \
   utilities   "herdr, misc tools and scripts"                 "$(on utilities)" \
+  debian-vm   "packages, services, notes backup (headless VM)" "$(on debian-vm)" \
   3>&1 1>&2 2>&3) || { echo "Cancelled."; exit 1; }
 
 components=$(printf '%s\n' "$sel" | paste -sd, -)

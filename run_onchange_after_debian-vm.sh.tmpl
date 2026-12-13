@@ -1,0 +1,60 @@
+{{- if and (has "debian-vm" .components) (eq .chezmoi.osRelease.id "debian") -}}
+#!/usr/bin/env bash
+# Sets up the always-on Debian VM (see debian-vm.md). Safe to run again.
+set -euo pipefail
+
+sudo apt-get update
+sudo apt-get install -y --no-upgrade ca-certificates curl gnupg
+
+if [ ! -f /etc/apt/sources.list.d/github-cli.list ]; then
+  sudo mkdir -p -m 755 /etc/apt/keyrings
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg |
+    sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+  sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" |
+    sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+fi
+
+if [ ! -f /etc/apt/sources.list.d/netbird.list ]; then
+  curl -fsSL https://pkgs.netbird.io/debian/public.key |
+    sudo gpg --dearmor --yes -o /usr/share/keyrings/netbird-archive-keyring.gpg
+  echo 'deb [signed-by=/usr/share/keyrings/netbird-archive-keyring.gpg] https://pkgs.netbird.io/debian stable main' |
+    sudo tee /etc/apt/sources.list.d/netbird.list >/dev/null
+fi
+
+sudo apt-get update
+sudo apt-get install -y --no-upgrade \
+  git python3 jq tmux tree unzip socat qrencode fastfetch git-delta cron whiptail \
+  openssh-server qemu-guest-agent syncthing netbird gh \
+  nodejs openjdk-25-jdk-headless docker.io docker-compose
+
+# LaTeX for the resume. Large: delete this command if you don't need it.
+sudo apt-get install -y --no-upgrade --no-install-recommends \
+  latexmk texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+  texlive-fonts-recommended poppler-utils
+
+[ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
+[ -x "$HOME/.local/bin/herdr" ] || curl -fsSL https://herdr.dev/install.sh | sh
+# herdr's own session hook for Claude Code; chezmoi installs the usage side pane.
+"$HOME/.local/bin/herdr" integration install claude
+
+sudo usermod -aG docker "$USER"
+sudo loginctl enable-linger "$USER"
+# An always-on VM must never sleep.
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+sudo systemctl enable --now ssh netbird docker cron
+
+mkdir -p "$HOME/claude-stuff" "$HOME/.cache"
+# Enabled but not started: claude-rc needs a login first, and the reboot starts all three.
+systemctl --user daemon-reload
+systemctl --user enable herdr claude-rc syncthing
+
+line='0 * * * * $HOME/bin/backup-notes.sh >> $HOME/.cache/backup-notes.log 2>&1'
+current=$(crontab -l 2>/dev/null || true)
+case $current in
+  *backup-notes.sh*) ;;
+  *) printf '%s\n' ${current:+"$current"} "$line" | crontab - ;;
+esac
+
+echo "VM packages and services are set up. Finish the steps in debian-vm.md, then reboot."
+{{ end -}}

@@ -1,0 +1,9 @@
+[Unit]
+Description=herdr headless server
+
+[Service]
+ExecStart=%h/.local/bin/herdr server
+Restart=always
+
+[Install]
+WantedBy=default.target

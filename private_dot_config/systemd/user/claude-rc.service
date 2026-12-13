@@ -1,0 +1,15 @@
+[Unit]
+Description=Claude Code Remote Control in ~/claude-stuff
+
+[Service]
+WorkingDirectory=%h/claude-stuff
+# systemd doesn't read ~/.bashrc, so give it the PATH where claude lives
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# no ready-made session at start: sessions are created from the app's New session
+ExecStart=%h/.local/bin/claude remote-control --no-create-session-in-dir
+Restart=always
+# waits out the network at boot and avoids hammering the API if login fails
+RestartSec=10
+
+[Install]
+WantedBy=default.target

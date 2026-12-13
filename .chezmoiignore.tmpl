@@ -1,6 +1,7 @@
 README.md
 init.sh
 claude-code.md
+debian-vm.md
 
 {{- if not (has "core" .components) }}
 # Core configuration
@@ -54,5 +55,13 @@ claude-code.md
 {{- if not (has "utilities" .components) }}
 # Utilities
 .config/herdr
+.claude/herdr-sidepane
+{{- end }}
+
+{{- if not (has "debian-vm" .components) }}
+# Debian VM
+.config/systemd
+bin
+claude-stuff
 {{- end }}
 

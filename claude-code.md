@@ -10,8 +10,11 @@
 | `env.PONYTAIL_DEFAULT_MODE` | Ponytail starts every session at `ultra` |
 | `extraKnownMarketplaces.ponytail` | Where Ponytail comes from (`DietrichGebert/ponytail` on GitHub) |
 | `enabledPlugins` | Turns on Ponytail and Vibe Wise |
+| `statusLine` | Only with `utilities`: feeds the herdr usage side pane |
 
-It is a chezmoi *modify template*: it changes only these keys and keeps everything else in the file, because other tools write to it too: Claude Code (model, theme), herdr (its hook) and Herdr-Agent-Setup (the side pane's status line). It does not set `cleanupPeriodDays`, so conversations are deleted after Claude Code's default of 30 days.
+With [`debian-vm`](debian-vm.md) ticked it also sets `remoteControlAtStartup`, `agentPushNotifEnabled` and `cleanupPeriodDays` (730).
+
+It is a chezmoi *modify template*: it changes only these keys and keeps everything else in the file, because other tools write to it too: Claude Code (model, theme) and herdr (its hook). Without `debian-vm` it does not set `cleanupPeriodDays`, so conversations are deleted after Claude Code's default of 30 days.
 
 ## Set up a new machine
 
@@ -27,7 +30,7 @@ It is a chezmoi *modify template*: it changes only these keys and keeps everythi
    claude plugin list                                       # both should show "enabled"
    ```
 
-5. If you use herdr, clone [Herdr-Agent-Setup](https://github.com/Samyak05/Herdr-Agent-Setup) and run `./install-claude.sh` (it needs `jq` and `python3`). It installs herdr's Claude integration (herdr's hook) and the side pane's status line, and keeps the other settings.
+5. If you use herdr, tick `utilities` too: chezmoi installs the usage side pane in `~/.claude/herdr-sidepane` and sets the status line that feeds it (the pane needs `jq`). Then add herdr's session hook with `herdr integration install claude` (the `debian-vm` script already does). Inside herdr, `Ctrl+B` `U` shows or hides the pane: context, session cost, cache hit rate, and 5-hour and 7-day limits.
 6. Restart Claude Code. Run `/vibe-wise:learn` once in each project where you want Vibe Wise's guided mode.
 
 To keep conversations longer on one machine, add `"cleanupPeriodDays": 730` (two years) to that machine's `~/.claude/settings.json`. chezmoi leaves this key alone.
