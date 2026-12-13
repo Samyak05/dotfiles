@@ -1,8 +1,8 @@
 [Unit]
-Description=Claude Code Remote Control in ~/claude-stuff
+Description=Claude Code Remote Control in {{ .workspace }}
 
 [Service]
-WorkingDirectory=%h/claude-stuff
+WorkingDirectory={{ .workspace }}
 # systemd doesn't read ~/.bashrc, so give it the PATH where claude lives
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 # no ready-made session at start: sessions are created from the app's New session

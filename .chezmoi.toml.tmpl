@@ -84,9 +84,25 @@
 {{- end -}}
 {{- writeToStdout (printf "\nFinal selection\n  ENABLED: %s\n  SKIPPED: %s\n\n" (join ", " $selected) (join ", " $skipped)) -}}
 
+{{- /* debian-vm: folders that differ per machine. Asked once, then kept (see debian-vm.md) */ -}}
+{{- $folders := dict -}}
+{{- if has "debian-vm" $selected -}}
+{{-   $home := .chezmoi.homeDir -}}
+{{-   $folders = dict
+        "workspace"  (promptStringOnce . "workspace"  "Workspace folder, where claude-rc starts (absolute path)" (print $home "/claude-stuff"))
+        "project"    (promptStringOnce . "project"    "VitalDrop project folder (absolute path)" (print $home "/claude-stuff/projects"))
+        "notes_repo" (promptStringOnce . "notes_repo" "Project-Notes clone folder (absolute path)" (print $home "/claude-stuff/project-notes")) -}}
+{{-   range $key, $path := $folders -}}
+{{-     if not (hasPrefix "/" $path) -}}
+{{-       fail (printf "%s must be an absolute path, got %q" $key $path) -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+
 [data]
 {{- if $selected }}
 components = {{ $selected | toToml }}
 {{- else }}
 components = []
 {{- end }}
+{{ $folders | toToml }}

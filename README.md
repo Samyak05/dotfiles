@@ -4,6 +4,8 @@ Personal configs managed with [chezmoi](https://www.chezmoi.io/). Built to move 
 
 On every `chezmoi init` you pick which **components** to install on that machine, so a headless VM doesn't get desktop settings and so on.
 
+**Rebuilding the VM? Follow [debian-vm.md](debian-vm.md) from top to bottom.**
+
 ## Components
 
 | Component     | What it controls                                  |

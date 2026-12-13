@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run on the VM after a reboot or power test:  bash verify.sh
+# Run on the VM after a reboot or power test:  bash ~/bin/verify-vm.sh
 echo "Booted at: $(uptime -s)"
 for s in ssh netbird docker cron qemu-guest-agent; do
     echo "$s: $(systemctl is-active $s)"

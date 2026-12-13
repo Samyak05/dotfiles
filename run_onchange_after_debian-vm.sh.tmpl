@@ -44,7 +44,7 @@ sudo loginctl enable-linger "$USER"
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
 sudo systemctl enable --now ssh netbird docker cron
 
-mkdir -p "$HOME/claude-stuff" "$HOME/.cache"
+mkdir -p {{ .workspace | squote }} "$HOME/.cache"
 # Enabled but not started: claude-rc needs a login first, and the reboot starts all three.
 systemctl --user daemon-reload
 systemctl --user enable herdr claude-rc syncthing

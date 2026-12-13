@@ -8,9 +8,9 @@ Rebuilds my headless, always-on Debian VM that runs Claude Code and herdr. Tick 
 | --- | --- |
 | `run_onchange_after_debian-vm.sh.tmpl` | Installs packages (with the GitHub CLI and NetBird apt repos), Claude Code, herdr and herdr's Claude hook; adds the `docker` group; enables linger and services; masks sleep; adds the hourly backup cron line |
 | `~/.config/systemd/user/herdr.service` | herdr server, started at boot |
-| `~/.config/systemd/user/claude-rc.service` | Claude Code Remote Control in `~/claude-stuff` |
-| `~/bin/backup-notes.sh` | Copies project notes, reports and Claude's memory into my private notes repo and pushes |
-| `~/claude-stuff/random/verify.sh` | Checks the VM after a reboot |
+| `~/.config/systemd/user/claude-rc.service` | Claude Code Remote Control in your workspace folder |
+| `~/bin/backup-notes.sh` | Copies the project's notes and reports into my private notes repo and pushes |
+| `~/bin/verify-vm.sh` | Checks the VM after a reboot |
 
 It also adds to Claude Code's settings (needs `development`): remote control at startup, phone push notifications, and 730 days of conversation history.
 
@@ -18,38 +18,53 @@ The Claude usage side pane (`Ctrl+B` `U` in herdr) comes with `development` and 
 
 chezmoi runs the script on apply, and again only when the script changes. It asks for your sudo password.
 
+## Your folders
+
+When `debian-vm` is ticked, `chezmoi init` asks for three folders. Press Enter to keep a default, or type any absolute path:
+
+| Question | Default | Used by |
+| --- | --- | --- |
+| Workspace folder | `~/claude-stuff` | `claude-rc` starts its sessions here |
+| VitalDrop project folder | `~/claude-stuff/projects` | `backup-notes.sh` copies the notes and reports from here |
+| Project-Notes clone folder | `~/claude-stuff/project-notes` | `backup-notes.sh` copies into this repo and pushes it |
+
+It asks only once. To see your answers: `chezmoi data | grep -E '"(workspace|project|notes_repo)"'`. To change one, edit it in `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`.
+
+`~/bin`, `~/.config` and `~/.claude` don't move. Everything else can live wherever you like.
+
 ## On a new VM
 
-1. Install Debian 13 with your user allowed to use sudo, then `sudo apt install git curl whiptail`.
-2. Set up chezmoi and this repo ([README](README.md#setup-on-a-new-machine)), then run `bash ~/.local/share/chezmoi/init.sh --apply`.
-3. Create an SSH key and log in to GitHub. Let `gh` upload the key when it asks. `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` instead of a keyring, so the hourly cron job can read it:
+1. Install Debian 13 with a user that can use sudo, then `sudo apt install git curl whiptail`.
+2. Set up chezmoi and this repo ([README](README.md#setup-on-a-new-machine)), then run `bash ~/.local/share/chezmoi/init.sh --apply` and answer the folder questions. If this repo is private by then, first run `ssh-keygen -t ed25519`, add the `.pub` file on github.com, and clone with the `git@github.com:` address.
+3. Log in to GitHub (run `ssh-keygen -t ed25519` first if step 2 didn't). Let `gh` upload the key when it asks. `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` instead of a keyring, so the hourly cron job can read it:
 
    ```bash
-   ssh-keygen -t ed25519
    gh auth login --git-protocol ssh --insecure-storage
    ```
 
-4. Clone the project and the notes repo into these exact folders, because the backup script uses them. The notes repo keeps its own `gh` credential helper, so `~/.gitconfig` (managed by chezmoi) is not touched.
+4. Clone the project and the notes repo into the folders you gave in step 2. The notes repo keeps its own `gh` credential helper, so `~/.gitconfig` (managed by chezmoi) is not touched.
 
    ```bash
-   git clone git@github.com:<you>/VitalDrop.git ~/claude-stuff/projects
+   git clone git@github.com:<you>/VitalDrop.git <project folder>
    git clone -c credential.helper='!/usr/bin/gh auth git-credential' \
-     https://github.com/<you>/Project-Notes.git ~/claude-stuff/project-notes
+     https://github.com/<you>/Project-Notes.git <notes folder>
    ```
 
-5. **Copy the notes, reports and Claude's memory back before you start Claude.** Otherwise new files can overwrite the backup at the next hourly run. Memory is filed by folder path, so keep the same user name and folders.
+   Clone your other repos anywhere: nothing depends on where they are.
+
+5. **Copy the notes and reports back at once.** Otherwise new notes can overwrite the backup at the next hourly run.
 
    ```bash
-   cd ~/claude-stuff/project-notes/Vitaldrop
-   cp -r NOTES.md INTERVIEW_NOTES.md reports research_notes ~/claude-stuff/projects/
-   mkdir -p ~/.claude/projects && cp -r ../Claude-Memory/. ~/.claude/projects/
+   cd <notes folder>/Vitaldrop
+   cp -r NOTES.md INTERVIEW_NOTES.md reports research_notes <project folder>/
    ```
 
-6. Run `claude` once in `~/claude-stuff` to log in and trust the folder, then install the plugins (step 4 of [claude-code.md](claude-code.md)).
-7. Run `netbird up`, pair Syncthing, and add your laptop and phone public keys to `~/.ssh/authorized_keys`.
+6. Run `claude` once in the workspace folder to log in and trust it, then install the plugins (step 4 of [claude-code.md](claude-code.md)).
+7. Run `netbird up` and add your laptop and phone public keys to `~/.ssh/authorized_keys`. Copy any Syncthing folders back from the other machine, then pair Syncthing.
 8. Optional: install Ghostty (a downloaded `.deb`) if SSH from Ghostty complains about the terminal type.
-9. Reboot (the `docker` group needs it), then run `bash ~/claude-stuff/random/verify.sh`. After the next full hour, check `~/.cache/backup-notes.log`.
+9. Reboot (the `docker` group needs it), then run `bash ~/bin/verify-vm.sh`. After the next full hour, check `~/.cache/backup-notes.log`.
+10. Start VitalDrop: in the project folder, copy `src/main/resources/application-example.properties` to `application.properties` beside it (git-ignored; the database user is in `compose.yml`), then `docker compose up -d`.
 
 ## Not in this repo, on purpose
 
-Logins, SSH keys, NetBird and Syncthing identities and Claude conversations. Project notes and Claude's memory are kept in the private notes repo. Machine addresses are in my private setup guide.
+Logins, SSH keys, NetBird and Syncthing identities, and Claude's conversations and memory. Memory is never backed up to GitHub, because it may hold passwords. Project notes are in the private notes repo, and machine addresses and the Syncthing layout are in `Lab-Setup/SETUP.md` there.
