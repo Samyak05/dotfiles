@@ -6,6 +6,8 @@ On every `chezmoi init` you pick which **components** to install on that machine
 
 **Rebuilding the VM? Follow [debian-vm.md](debian-vm.md) from top to bottom.**
 
+New PC as well? Start with `Lab-Setup/REBUILD.md` in my private Project-Notes repo: it sets up the PC and creates the VM, then sends you here.
+
 ## Components
 
 | Component     | What it controls                                  |
