@@ -20,15 +20,18 @@ chezmoi runs the script on apply, and again only when the script changes. It ask
 
 ## Your folders
 
-When `debian-vm` is ticked, `chezmoi init` asks for three folders. Press Enter to keep a default, or type any absolute path:
+When `debian-vm` is ticked, `chezmoi init` asks for three folders and what to back up. Press Enter to keep a default:
 
 | Question | Default | Used by |
 | --- | --- | --- |
 | Workspace folder | `~/claude-stuff` | `claude-rc` starts its sessions here |
 | VitalDrop project folder | `~/claude-stuff/projects` | `backup-notes.sh` copies the notes and reports from here |
 | Project-Notes clone folder | `~/claude-stuff/project-notes` | `backup-notes.sh` copies into this repo and pushes it |
+| What to back up | `NOTES.md INTERVIEW_NOTES.md reports research_notes` | `backup-notes.sh` |
 
-It asks only once. To see your answers: `chezmoi data | grep -E '"(workspace|project|notes_repo)"'`. To change one, edit it in `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`.
+For the last one, list only what you want, separated by spaces (no spaces inside a name). Names are relative to the project folder; full paths work for anything else. Everything lands in `Vitaldrop/` in the notes repo, so don't list two things with the same name. Answer `none` for no backup: then skip cloning the notes repo in step 4, and skip step 5.
+
+It asks only once. To see your answers: `chezmoi data | grep -E '"(workspace|project|notes_repo|backup_items)"'`. To change one, edit it in `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`.
 
 `~/bin`, `~/.config` and `~/.claude` don't move. Everything else can live wherever you like.
 

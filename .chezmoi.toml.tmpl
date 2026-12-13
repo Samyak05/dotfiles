@@ -97,6 +97,7 @@
 {{-       fail (printf "%s must be an absolute path, got %q" $key $path) -}}
 {{-     end -}}
 {{-   end -}}
+{{-   $_ := set $folders "backup_items" (promptStringOnce . "backup_items" "What the hourly job backs up: files or folders separated by spaces, relative to the project folder or absolute ('none' = no backup)" "NOTES.md INTERVIEW_NOTES.md reports research_notes") -}}
 {{- end -}}
 
 [data]

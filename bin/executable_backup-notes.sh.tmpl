@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 # Copy local project notes and reports into the Project-Notes repo and push if anything changed (Lab-Setup/SETUP.md is edited in the repo itself).
-# The two folders come from chezmoi init (debian-vm.md).
+# The folders and the list of what to back up come from chezmoi init (debian-vm.md).
 set -euo pipefail
+# shortcut: space-separated list, so names with spaces don't work; use a TOML list if one is ever needed.
+items={{ get . "backup_items" | default "NOTES.md INTERVIEW_NOTES.md reports research_notes" | squote }}
+[ "$items" = none ] && exit 0
 repo={{ .notes_repo | squote }}
 project={{ .project | squote }}
 # Only adds and updates: a file deleted in the project stays in the backup.
-for item in NOTES.md INTERVIEW_NOTES.md reports research_notes; do
-  if [ -e "$project/$item" ]; then
-    cp -r "$project/$item" "$repo/Vitaldrop/"
+cd "$repo"
+mkdir -p Vitaldrop
+set -f
+for item in $items; do
+  case $item in /*) src=$item ;; *) src=$project/$item ;; esac
+  if [ -e "$src" ]; then
+    cp -r "$src" Vitaldrop/
   fi
 done
-cd "$repo"
 git add -A
 git diff --cached --quiet && exit 0
 git commit -q -m "Update notes $(date '+%Y-%m-%d %H:%M')"
