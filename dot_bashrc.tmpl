@@ -6,6 +6,7 @@ export PATH="$HOME/.local/bin:$PATH"
 test -s ~/.alias && . ~/.alias || true
 
 alias cl='clear'
+alias python='python3'
 
 # Full system update with whichever package manager this distro has
 if command -v zypper >/dev/null 2>&1; then
@@ -18,7 +19,8 @@ elif command -v pacman >/dev/null 2>&1; then
     alias dup='sudo pacman -Syu'
 fi
 
-if command -v starship >/dev/null 2>&1; then
+# Starship only in Ghostty; SSH and other terminals get the plain prompt
+if [[ -n "$GHOSTTY_RESOURCES_DIR" ]] && command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 else
     PS1='\[\e[32m\]\u@\h:\W\[\e[0m\]\$ '
@@ -27,4 +29,12 @@ fi
 # On a VM host, let virsh see the system VMs (not only your own session's)
 if command -v virsh >/dev/null 2>&1; then
     export LIBVIRT_DEFAULT_URI=qemu:///system
+fi
+
+# Java and IntelliJ, only where they are installed
+if [ -d /usr/lib64/jvm/java-25-openjdk ]; then
+    export JAVA_HOME=/usr/lib64/jvm/java-25-openjdk
+fi
+if [ -d /opt/idea/bin ]; then
+    export PATH="/opt/idea/bin:$PATH"
 fi
