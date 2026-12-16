@@ -32,9 +32,10 @@ if command -v virsh >/dev/null 2>&1; then
 fi
 
 # Java and IntelliJ, only where they are installed
-if [ -d /usr/lib64/jvm/java-25-openjdk ]; then
-    export JAVA_HOME=/usr/lib64/jvm/java-25-openjdk
-fi
+# Java 25's folder: openSUSE uses lib64, Debian/Ubuntu add the arch (-amd64), Fedora/Arch don't
+for d in /usr/lib64/jvm/java-25-openjdk /usr/lib/jvm/java-25-openjdk*; do
+    if [ -d "$d" ]; then export JAVA_HOME="$d"; break; fi
+done
 if [ -d /opt/idea/bin ]; then
     export PATH="/opt/idea/bin:$PATH"
 fi

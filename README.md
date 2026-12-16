@@ -39,6 +39,29 @@ New PC as well? Start with `Lab-Setup/REBUILD.md` in my private Project-Notes re
 
 ## Setup on a new machine
 
+### Install these first
+
+chezmoi copies configs but doesn't install programs (only the `debian-vm` component does). Without these the configs still load, but you get the plain prompt and broken icons:
+
+| Program | Why | openSUSE | Fedora | Debian / Ubuntu | Arch |
+| --- | --- | --- | --- | --- | --- |
+| git, curl | clone the repo, install chezmoi | `git curl` | `git curl` | `git curl` | `git curl` |
+| whiptail | `init.sh` menu (optional) | `newt` | `newt` | `whiptail` | `libnewt` |
+| starship | the prompt | `starship` | [installer](https://starship.rs/#quick-install) | [installer](https://starship.rs/#quick-install) | `starship` |
+| ghostty | terminal (Starship only runs in it) | `ghostty` | [install guide](https://ghostty.org/docs/install/binary) | [install guide](https://ghostty.org/docs/install/binary) | `ghostty` |
+| fastfetch | system info | `fastfetch` | `fastfetch` | `fastfetch` | `fastfetch` |
+| Iosevka Nerd Font | font Ghostty and Starship use | font, below | font, below | font, below | `ttf-iosevka-nerd` |
+
+The starship installer works on any distro: `curl -sS https://starship.rs/install.sh | sh`. Install the font by hand where no package exists:
+
+```bash
+mkdir -p ~/.local/share/fonts/Iosevka
+curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.tar.xz | tar -xJ -C ~/.local/share/fonts/Iosevka
+fc-cache -f
+```
+
+### Install the configs
+
 Install chezmoi, clone the repo into its source directory, then run the init script:
 
 ```bash
