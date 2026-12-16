@@ -39,3 +39,28 @@ done
 if [ -d /opt/idea/bin ]; then
     export PATH="/opt/idea/bin:$PATH"
 fi
+
+# Download a video into ~/Videos: ytd [360..2160] URL (needs yt-dlp; default 720)
+ytd() {
+    local quality=720
+    local url
+
+    if [[ "$1" =~ ^(360|480|720|1080|1440|2160)$ ]]; then
+        quality="$1"
+        url="$2"
+    else
+        url="$1"
+    fi
+
+    if [[ -z "$url" ]]; then
+        echo "Usage: ytd [360|480|720|1080|1440|2160] URL"
+        return 1
+    fi
+
+    yt-dlp \
+        -P ~/Videos \
+        -f "bv*[height<=${quality}][ext=mp4]+ba[ext=m4a]/b[height<=${quality}]" \
+        --merge-output-format mp4 \
+        --remote-components ejs:github \
+        "$url"
+}
