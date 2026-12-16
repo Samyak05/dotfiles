@@ -43,7 +43,7 @@ width=$(herdr pane layout --pane "$HERDR_PANE_ID" 2>/dev/null \
 # A normal status update (after compaction, restart...) never opens it.
 if [ -n "$input" ]; then rm -f "$DIR/$id.open"; fi
 [ -f "$DIR/$id.open" ] || exit 0
-ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-26/width}')
+ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-20/width}')
 side=$(herdr pane split "$HERDR_PANE_ID" --direction right --ratio "$ratio" --no-focus 2>/dev/null \
   | jq -r '.result.pane.pane_id // empty')
 [ -n "$side" ] || exit 0
