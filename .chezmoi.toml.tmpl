@@ -90,7 +90,7 @@
 {{-   $home := .chezmoi.homeDir -}}
 {{-   $folders = dict
         "workspace"  (promptStringOnce . "workspace"  "Workspace folder, where claude-rc starts (absolute path)" (print $home "/claude-stuff"))
-        "project"    (promptStringOnce . "project"    "VitalDrop project folder (absolute path)" (print $home "/claude-stuff/projects"))
+        "project"    (promptStringOnce . "project"    "VitalDrop project folder (absolute path)" (print $home "/claude-stuff/projects/Vitaldrop"))
         "notes_repo" (promptStringOnce . "notes_repo" "Obsidian-Vault clone folder (absolute path)" (print $home "/claude-stuff/Obsidian Vault")) -}}
 {{-   range $key, $path := $folders -}}
 {{-     if not (hasPrefix "/" $path) -}}

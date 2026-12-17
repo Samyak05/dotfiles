@@ -7,7 +7,7 @@ Rebuilds my always-on VM that runs Claude Code and herdr. Tick `debian-vm` toget
 | `run_onchange_after_debian-vm.sh.tmpl` | Installs packages, Claude Code and herdr, sets up services, and adds the hourly backup to cron. Runs on apply, and again only when it changes |
 | `~/.config/systemd/user/herdr.service` | Starts the herdr server at boot |
 | `~/.config/systemd/user/claude-rc.service` | Starts Claude Code Remote Control at boot |
-| `~/bin/backup-notes.sh` | Copies the project's notes into my private notes repo, then pulls and pushes |
+| `~/bin/backup-notes.sh` | Copies the project's notes and `Lab-Setup/` into my private notes repo, then pulls and pushes |
 | `~/bin/verify-vm.sh` | Checks the VM after a reboot |
 
 ## Folder questions
@@ -17,7 +17,7 @@ Rebuilds my always-on VM that runs Claude Code and herdr. Tick `debian-vm` toget
 | Question | Default |
 | --- | --- |
 | Workspace folder | `~/claude-stuff` |
-| VitalDrop project folder | `~/claude-stuff/projects` |
+| VitalDrop project folder (`Lab-Setup/` goes beside it) | `~/claude-stuff/projects/Vitaldrop` |
 | Obsidian-Vault clone folder | `~/claude-stuff/Obsidian Vault` |
 | What to back up (`none` for no backup) | `NOTES.md INTERVIEW_NOTES.md reports research_notes` |
 
@@ -47,6 +47,7 @@ To change an answer later, edit `~/.config/chezmoi/chezmoi.toml` and run `chezmo
    ```bash
    cd "<notes folder>/Vitaldrop"
    cp -r NOTES.md INTERVIEW_NOTES.md reports research_notes <project folder>/
+   cp -r ../Lab-Setup <project folder>/../
    ```
 
 6. Run `claude` once in the workspace folder to log in and trust it, then install the plugins (step 4 of [claude-code.md](claude-code.md)).

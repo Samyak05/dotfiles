@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy local project notes and reports into the Obsidian-Vault repo, then sync it with GitHub (Lab-Setup/SETUP.md is edited in the repo itself).
+# Copy VitalDrop's notes and the Lab-Setup folder into the Obsidian-Vault repo, then sync it with GitHub.
 # The folders and the list of what to back up come from chezmoi init (debian-vm.md).
 set -euo pipefail
 # shortcut: space-separated list, so names with spaces don't work; use a TOML list if one is ever needed.
@@ -10,9 +10,10 @@ failed=$HOME/.cache/backup-notes.failed
 trap 'if [ $? = 0 ]; then rm -f "$failed"; else touch "$failed"; fi' EXIT
 repo={{ .notes_repo | squote }}
 project={{ .project | squote }}
-# Only adds and updates: a file deleted in the project stays in the backup.
+lab=${project%/*}/Lab-Setup   # beside the project folder
+# Only adds and updates: a file deleted in the originals stays in the backup.
 cd "$repo"
-mkdir -p Vitaldrop
+mkdir -p Vitaldrop Lab-Setup
 set -f
 for item in $items; do
   case $item in /*) src=$item ;; *) src=$project/$item ;; esac
@@ -20,6 +21,7 @@ for item in $items; do
     cp -r "$src" Vitaldrop/
   fi
 done
+if [ -d "$lab" ]; then cp -r "$lab/." Lab-Setup/; fi
 git add -A
 git diff --cached --quiet || git commit -q -m "Update notes $(date '+%Y-%m-%d %H:%M')"
 # The phone pushes notes too, so pull even when nothing changed here.
