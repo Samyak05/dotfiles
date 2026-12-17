@@ -3,7 +3,7 @@
 My configs, managed with [chezmoi](https://www.chezmoi.io/). They work on any Linux distro (used on openSUSE and Debian). Setup asks which **components** you want, so a headless VM doesn't get desktop settings.
 
 - **Rebuilding the VM?** Follow [debian-vm.md](debian-vm.md).
-- **New PC too?** Start with `Lab-Setup/REBUILD.md` in my private Project-Notes repo.
+- **New PC too?** Start with `Lab-Setup/REBUILD.md` in my private Obsidian-Vault repo.
 
 ## Components
 

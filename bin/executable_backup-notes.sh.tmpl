@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Copy local project notes and reports into the Project-Notes repo and push if anything changed (Lab-Setup/SETUP.md is edited in the repo itself).
+# Copy local project notes and reports into the Obsidian-Vault repo, then sync it with GitHub (Lab-Setup/SETUP.md is edited in the repo itself).
 # The folders and the list of what to back up come from chezmoi init (debian-vm.md).
 set -euo pipefail
 # shortcut: space-separated list, so names with spaces don't work; use a TOML list if one is ever needed.
 items={{ get . "backup_items" | default "NOTES.md INTERVIEW_NOTES.md reports research_notes" | squote }}
 [ "$items" = none ] && exit 0
+# ~/.bashrc warns while this file exists.
+failed=$HOME/.cache/backup-notes.failed
+trap 'if [ $? = 0 ]; then rm -f "$failed"; else touch "$failed"; fi' EXIT
 repo={{ .notes_repo | squote }}
 project={{ .project | squote }}
 # Only adds and updates: a file deleted in the project stays in the backup.
@@ -18,6 +21,11 @@ for item in $items; do
   fi
 done
 git add -A
-git diff --cached --quiet && exit 0
-git commit -q -m "Update notes $(date '+%Y-%m-%d %H:%M')"
+git diff --cached --quiet || git commit -q -m "Update notes $(date '+%Y-%m-%d %H:%M')"
+# The phone pushes notes too, so pull even when nothing changed here.
+if ! git pull -q --rebase; then
+  git rebase --abort 2>/dev/null || true
+  echo "$(date '+%Y-%m-%d %H:%M') pull failed, nothing pushed; if it was a conflict, fix it in $repo" >&2
+  exit 1
+fi
 git push -q

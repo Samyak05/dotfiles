@@ -40,6 +40,11 @@ if [ -d /opt/idea/bin ]; then
     export PATH="/opt/idea/bin:$PATH"
 fi
 
+# ~/bin/backup-notes.sh leaves this file behind when its last run failed
+if [[ $- == *i* && -e ~/.cache/backup-notes.failed ]]; then
+    echo "⚠ Obsidian sync stopped. See ~/.cache/backup-notes.log"
+fi
+
 # Download a video into ~/Videos: ytd [360..2160] URL (needs yt-dlp; default 720)
 ytd() {
     local quality=720

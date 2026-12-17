@@ -7,7 +7,7 @@ Rebuilds my always-on VM that runs Claude Code and herdr. Tick `debian-vm` toget
 | `run_onchange_after_debian-vm.sh.tmpl` | Installs packages, Claude Code and herdr, sets up services, and adds the hourly backup to cron. Runs on apply, and again only when it changes |
 | `~/.config/systemd/user/herdr.service` | Starts the herdr server at boot |
 | `~/.config/systemd/user/claude-rc.service` | Starts Claude Code Remote Control at boot |
-| `~/bin/backup-notes.sh` | Copies the project's notes into my private notes repo and pushes |
+| `~/bin/backup-notes.sh` | Copies the project's notes into my private notes repo, then pulls and pushes |
 | `~/bin/verify-vm.sh` | Checks the VM after a reboot |
 
 ## Folder questions
@@ -18,7 +18,7 @@ Rebuilds my always-on VM that runs Claude Code and herdr. Tick `debian-vm` toget
 | --- | --- |
 | Workspace folder | `~/claude-stuff` |
 | VitalDrop project folder | `~/claude-stuff/projects` |
-| Project-Notes clone folder | `~/claude-stuff/project-notes` |
+| Obsidian-Vault clone folder | `~/claude-stuff/Obsidian Vault` |
 | What to back up (`none` for no backup) | `NOTES.md INTERVIEW_NOTES.md reports research_notes` |
 
 To change an answer later, edit `~/.config/chezmoi/chezmoi.toml` and run `chezmoi apply`.
@@ -34,18 +34,18 @@ To change an answer later, edit `~/.config/chezmoi/chezmoi.toml` and run `chezmo
    gh auth login --git-protocol ssh --insecure-storage
    ```
 
-4. Clone the project and the notes repo into the folders from step 2:
+4. Clone the project and the notes repo into the folders from step 2. Inside quotes, write `$HOME` instead of `~`:
 
    ```bash
    git clone git@github.com:<you>/VitalDrop.git <project folder>
    git clone -c credential.helper='!/usr/bin/gh auth git-credential' \
-     https://github.com/<you>/Project-Notes.git <notes folder>
+     https://github.com/<you>/Obsidian-Vault.git "<notes folder>"
    ```
 
 5. **Copy the notes back at once**, or new notes can overwrite the backup at the next hourly run:
 
    ```bash
-   cd <notes folder>/Vitaldrop
+   cd "<notes folder>/Vitaldrop"
    cp -r NOTES.md INTERVIEW_NOTES.md reports research_notes <project folder>/
    ```
 
