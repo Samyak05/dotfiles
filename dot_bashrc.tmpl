@@ -7,6 +7,8 @@ test -s ~/.alias && . ~/.alias || true
 
 alias cl='clear'
 alias python='python3'
+# Coloured ls; openSUSE sets this system-wide, Debian only in the default ~/.bashrc this file replaces
+alias ls >/dev/null 2>&1 || alias ls='ls --color=auto'
 
 # Full system update with whichever package manager this distro has
 if command -v zypper >/dev/null 2>&1; then
