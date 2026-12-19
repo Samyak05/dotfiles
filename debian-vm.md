@@ -4,7 +4,7 @@ Rebuilds my always-on VM that runs Claude Code and herdr. Tick `debian-vm` toget
 
 | File | What it does |
 | --- | --- |
-| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages, Claude Code and herdr, sets up services, and adds the hourly backup to cron. Runs on apply, and again only when it changes |
+| `run_onchange_after_debian-vm.sh.tmpl` | Installs packages, Claude Code and herdr, sets up services, keeps the VM's DHCP address across reboots, and adds the hourly backup to cron. Runs on apply, and again only when it changes |
 | `~/.config/systemd/user/herdr.service` | Starts the herdr server at boot |
 | `~/.config/systemd/user/claude-rc.service` | Starts Claude Code Remote Control at boot |
 | `~/bin/backup-notes.sh` | Copies the project's notes and `Lab-Setup/` into my private notes repo, then pulls and pushes |

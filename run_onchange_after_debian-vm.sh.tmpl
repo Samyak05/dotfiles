@@ -74,6 +74,13 @@ sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.ta
 sudo systemctl enable --now "$(unit ssh sshd)" netbird docker "$(unit cron crond cronie)"
 # Login prompt on the serial port, so `virsh console` on the host works (from the next boot).
 sudo systemctl enable serial-getty@ttyS0
+# Debian gives the DHCP lease back at shutdown, so the VM can come up with a new address.
+# Skip that step and it asks for the same one again.
+if [ "$(systemctl show -p LoadState --value networking.service)" = loaded ]; then
+  sudo mkdir -p /etc/systemd/system/networking.service.d
+  printf '[Service]\nExecStop=\n' | sudo tee /etc/systemd/system/networking.service.d/keep-lease.conf >/dev/null
+  sudo systemctl daemon-reload
+fi
 
 mkdir -p "$HOME/.cache"
 # A workspace outside your home (e.g. under /srv) needs sudo to create; you then own it.
